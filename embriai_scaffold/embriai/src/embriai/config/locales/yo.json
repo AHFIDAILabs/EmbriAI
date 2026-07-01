@@ -1,0 +1,32 @@
+{
+  "_meta": {
+    "locale": "yo",
+    "name": "Yoruba",
+    "translation_status": "PENDING_PROFESSIONAL_MEDICAL_TRANSLATION",
+    "note": "Concept note section 5.4 requires professional medical translation for all form labels, field descriptions, output text, and error messages before this locale can be enabled for any facility. Placeholder English values below MUST NOT be shipped to a production device. TODO(Phase 1-2): commission translation, then clinically review translated clinical terminology (e.g. 'haemoglobin', 'gestational age') for accuracy before merge."
+  },
+  "form": {
+    "title": "TODO_TRANSLATE",
+    "systolic_bp": "TODO_TRANSLATE",
+    "diastolic_bp": "TODO_TRANSLATE",
+    "haemoglobin": "TODO_TRANSLATE",
+    "gestational_age_weeks": "TODO_TRANSLATE",
+    "weight_kg": "TODO_TRANSLATE",
+    "obstetric_history": "TODO_TRANSLATE",
+    "presenting_symptoms": "TODO_TRANSLATE",
+    "submit": "TODO_TRANSLATE"
+  },
+  "result": {
+    "tier_low": "TODO_TRANSLATE",
+    "tier_moderate": "TODO_TRANSLATE",
+    "tier_high": "TODO_TRANSLATE",
+    "tier_withheld": "TODO_TRANSLATE",
+    "contributing_factors": "TODO_TRANSLATE",
+    "recommended_action": "TODO_TRANSLATE"
+  },
+  "errors": {
+    "VALIDATION_ERROR": "TODO_TRANSLATE",
+    "CLASSIFICATION_WITHHELD": "TODO_TRANSLATE",
+    "SYNC_CONFLICT": "TODO_TRANSLATE"
+  }
+}

@@ -1,0 +1,96 @@
+# variable_weights.yaml
+#
+# Mirrors concept note section 6.0's variable weight table. Used by
+# core/services/preprocessing.py for the withhold-floor check (D5) and
+# referenced by the training pipeline (scripts/train_xgboost.py,
+# scripts/train_ebm.py) for documentation/audit purposes.
+#
+# Each variable must carry its clinical rationale, units, valid range,
+# and contribution weight, per the concept note's explicit instruction
+# that this be "published as a clinical algorithm annex to the concept
+# note."
+
+version: "0.1.0-draft"
+
+variables:
+  - name: systolic_bp
+    clinical_basis: "Hypertensive disorders (60%+ of maternal deaths)"
+    weight_tier: highest
+    source_framework: ["WHO ANC", "FIGO"]
+    unit: mmHg
+    valid_range: [40, 300]
+
+  - name: diastolic_bp
+    clinical_basis: "Hypertensive disorders (60%+ of maternal deaths)"
+    weight_tier: highest
+    source_framework: ["WHO ANC", "FIGO"]
+    unit: mmHg
+    valid_range: [20, 200]
+
+  - name: haemoglobin
+    clinical_basis: "Anaemia — leading cause of maternal mortality in Nigeria"
+    weight_tier: highest
+    source_framework: ["WHO ANC"]
+    unit: g/dL
+    valid_range: [2.0, 20.0]
+
+  - name: obstetric_history
+    clinical_basis: "Prior CS, stillbirth, PPH — strongest predictor"
+    weight_tier: highest
+    source_framework: ["FIGO"]
+    unit: coded_list
+    valid_range: null
+
+  - name: known_comorbidities
+    clinical_basis: "Sickle cell, malaria, HIV, diabetes"
+    weight_tier: highest_local
+    source_framework: ["NPHCDA guidelines"]
+    unit: coded_list
+    valid_range: null
+
+  - name: gestational_age_weeks
+    clinical_basis: "Preterm risk, referral timing"
+    weight_tier: high
+    source_framework: ["WHO ANC"]
+    unit: weeks
+    valid_range: [4, 44]
+
+  - name: weight_gain_trajectory
+    clinical_basis: "Fetal growth restriction, preeclampsia risk"
+    weight_tier: high
+    source_framework: ["FIGO"]
+    unit: kg_delta
+    valid_range: null
+
+  - name: presenting_symptoms
+    clinical_basis: "Headache, visual disturbance, oedema"
+    weight_tier: high
+    source_framework: ["WHO ANC"]
+    unit: coded_list
+    valid_range: null
+
+  - name: gravidity_parity
+    clinical_basis: "Grand multiparity risk, first-pregnancy risk"
+    weight_tier: moderate
+    source_framework: ["WHO ANC", "FIGO"]
+    unit: count
+    valid_range: [0, 20]
+
+  - name: age
+    clinical_basis: "Adolescent pregnancy, advanced maternal age"
+    weight_tier: moderate
+    source_framework: ["WHO ANC"]
+    unit: years
+    valid_range: [10, 60]
+
+# Used by core/services/preprocessing.py PreprocessingService's
+# withhold-floor check (D5): if more than `withhold_missing_threshold`
+# of these fields are missing, classification is withheld.
+top_five_weighted_fields:
+  - systolic_bp
+  - diastolic_bp
+  - haemoglobin
+  - obstetric_history
+  - gestational_age_weeks
+
+withhold_missing_threshold: 2

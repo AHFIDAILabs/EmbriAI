@@ -1,0 +1,38 @@
+# clinical_rules.yaml
+#
+# Versioned hard clinical rule thresholds used by
+# core/services/rule_engine.py (see SYSTEM_DESIGN.md D2).
+#
+# CHANGE CONTROL: any edit to this file must be reviewed and signed off
+# by the clinical advisory group per the concept note section 5.2. Do
+# not edit thresholds without a recorded clinical review — this file is
+# the actual safety floor of the entire system.
+#
+# TODO(Phase 1, clinical advisory review): this is a STARTING POINT
+# mirroring the rules explicitly named in the concept note. The "full
+# clinical decision table" referenced in concept note section 5.2 is not
+# fully enumerated in the source document and must be completed with the
+# clinical advisory group before Phase 1 sign-off.
+
+version: "0.1.0-draft"
+last_reviewed_by: null  # TODO: clinical advisory group sign-off reference
+last_reviewed_date: null
+
+bp_systolic_threshold: 140        # mmHg — concept note section 5.2
+bp_diastolic_threshold: 90        # mmHg — concept note section 5.2
+haemoglobin_critical_threshold: 7.0   # g/dL — concept note section 5.2
+preterm_weeks_threshold: 28       # weeks — concept note section 5.2
+
+high_risk_obstetric_history:
+  - prior_maternal_death
+  - eclampsia
+  - prior_caesarean_section_complicated
+  - prior_postpartum_haemorrhage
+  - prior_stillbirth
+
+high_risk_symptoms:
+  - severe_headache
+  - visual_disturbance
+  - severe_oedema
+  - reduced_fetal_movement
+  - vaginal_bleeding

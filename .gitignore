@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Environments
+.env
+.venv/
+venv/
+env/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Data — never commit real patient data. See SYSTEM_DESIGN.md section 8.
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Model artifacts — large binary files, tracked via MLflow registry instead.
+models/
+mlruns/
+*.joblib
+*.onnx
+
+# Referral PDFs — may contain patient-identifiable info, never commit.
+deploy_data/referrals/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets — defense in depth beyond .env above
+*.pem
+*.key
+secrets/

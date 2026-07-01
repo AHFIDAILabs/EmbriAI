@@ -1,0 +1,33 @@
+# deploy/Dockerfile.facility
+#
+# Lightweight offline-capable facility image. See SYSTEM_DESIGN.md D7
+# and D13: targets a single Android tablet or low-spec laptop, no GPU,
+# minimal footprint. Excludes the [integrations] extra (DHIS2/httpx) and
+# [fl] extra (Flower) — those are district/NPHCDA-tier concerns, not
+# facility-tier ones.
+
+FROM python:3.11-slim AS base
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    EMBRIAI_APP_ENV=facility
+
+WORKDIR /app
+
+COPY pyproject.toml ./
+COPY src/ ./src/
+
+# Only [ml] and [pdf] extras — see module docstring for why
+# [integrations] and [fl] are excluded at this tier.
+RUN pip install --no-cache-dir ".[ml,pdf]"
+
+# Local SQLite data directory — see config/settings.py sqlite_db_path
+RUN mkdir -p /app/data
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import httpx; httpx.get('http://localhost:8000/api/v1/health').raise_for_status()"
+
+CMD ["uvicorn", "embriai.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

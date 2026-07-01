@@ -1,0 +1,107 @@
+# deploy/ci/github-actions.yml
+#
+# CI/CD pipeline: ruff -> mypy -> pytest (>=80% coverage) -> build -> deploy.
+# See SYSTEM_DESIGN.md D12-adjacent assumption (GitHub Actions chosen,
+# not specified by concept note) and section 11 engineering standards.
+#
+# NOTE: place this file at .github/workflows/ci.yml in the actual repo
+# root for GitHub Actions to pick it up — kept under deploy/ci/ here
+# alongside other deploy configs per the project structure in
+# SYSTEM_DESIGN.md section 11; copy/symlink at repo init time.
+
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install ".[dev]"
+      - name: Ruff lint
+        run: ruff check src/ tests/ scripts/
+      - name: Ruff format check
+        run: ruff format --check src/ tests/ scripts/
+
+  typecheck:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install ".[dev,ml,pdf,integrations]"
+      - name: mypy strict
+        run: mypy src/embriai
+
+  test:
+    runs-on: ubuntu-latest
+    needs: typecheck
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: embriai
+          POSTGRES_PASSWORD: embriai
+          POSTGRES_DB: embriai_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install ".[dev,ml,pdf,integrations]"
+      - name: Run unit + integration tests with coverage
+        run: |
+          pytest tests/unit tests/integration \
+            --cov=src/embriai \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-fail-under=80
+        env:
+          EMBRIAI_DATABASE_URL: postgresql://embriai:embriai@localhost:5432/embriai_test
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml
+
+  build:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -f deploy/Dockerfile.api -t embriai-api:${{ github.sha }} .
+      - name: Build facility image
+        run: docker build -f deploy/Dockerfile.facility -t embriai-facility:${{ github.sha }} .
+      # TODO(Phase 5): push to container registry once NPHCDA cloud
+      # environment and registry credentials are provisioned.
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Deploy
+        run: |
+          echo "TODO(Phase 5): deploy step pending NPHCDA cloud environment provisioning."
+          echo "See SYSTEM_DESIGN.md D13 for the three-tier deployment topology this will target."

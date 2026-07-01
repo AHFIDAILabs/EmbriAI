@@ -1,0 +1,44 @@
+# deploy/docker-compose.nphcda.yml
+#
+# NPHCDA cloud tier (D13, Phase 5). Same container images as the
+# district tier — promoted without rebuild per D13's rationale — but
+# adds the Flower federated-learning server for cross-facility training
+# rounds and is intended to run against a managed Postgres instance
+# rather than the in-compose Postgres container used at lower tiers.
+#
+# TODO(Phase 5): replace the placeholder DATABASE_URL/secrets below with
+# the actual NPHCDA-sanctioned cloud environment's managed database and
+# secret manager references once that environment is provisioned (see
+# SYSTEM_DESIGN.md section 8, secrets management D-assumption).
+
+services:
+  embriai-api:
+    image: embriai-api:${EMBRIAI_VERSION:-latest}
+    ports:
+      - "8000:8000"
+    environment:
+      - EMBRIAI_APP_ENV=nphcda
+      - EMBRIAI_DATABASE_URL=${EMBRIAI_DATABASE_URL}  # TODO: managed Postgres DSN
+      - EMBRIAI_ACTIVE_CLASSIFIER=xgboost
+      - EMBRIAI_MLFLOW_TRACKING_URI=${EMBRIAI_MLFLOW_TRACKING_URI}
+      - EMBRIAI_DHIS2_BASE_URL=${EMBRIAI_DHIS2_BASE_URL}
+    restart: unless-stopped
+
+  flower-server:
+    image: embriai-api:${EMBRIAI_VERSION:-latest}
+    command: ["python", "scripts/run_federated_round.py", "--num-rounds", "5"]
+    environment:
+      - EMBRIAI_APP_ENV=nphcda
+    restart: "no"  # run on-demand / via scheduled job, not continuously
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    ports:
+      - "5000:5000"
+    environment:
+      - BACKEND_STORE_URI=${EMBRIAI_MLFLOW_BACKEND_STORE_URI}  # TODO: managed Postgres DSN
+    command: >
+      mlflow server
+      --backend-store-uri ${EMBRIAI_MLFLOW_BACKEND_STORE_URI}
+      --host 0.0.0.0
+    restart: unless-stopped

@@ -1,0 +1,27 @@
+# deploy/docker-compose.facility.yml
+#
+# Facility-tier deployment (D13). Single container, SQLite-backed,
+# no Postgres/DHIS2/MLflow services — those are district/NPHCDA-tier
+# concerns. Designed to run on a single Android tablet (via a Linux
+# container runtime) or low-spec laptop with no GPU.
+
+services:
+  embriai-facility:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.facility
+    image: embriai-facility:local
+    ports:
+      - "8000:8000"
+    environment:
+      - EMBRIAI_APP_ENV=facility
+      - EMBRIAI_SQLITE_DB_PATH=/app/data/embriai_local.db
+      - EMBRIAI_ACTIVE_CLASSIFIER=xgboost
+    volumes:
+      - facility-data:/app/data
+      - facility-models:/app/models
+    restart: unless-stopped
+
+volumes:
+  facility-data:
+  facility-models:

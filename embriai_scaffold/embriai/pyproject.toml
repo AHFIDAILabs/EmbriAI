@@ -1,0 +1,175 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "embriai"
+version = "0.1.0-dev"
+description = "AI-powered maternal and neonatal risk stratification for antenatal care in Nigerian primary health facilities."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "TBD" }  # TODO(Phase 0): confirm licensing terms before any open-source release (Phase 5)
+authors = [
+    { name = "EmbriAI Project" }
+]
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Framework :: FastAPI",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Private :: Do Not Upload",
+]
+
+# Core dependencies — required for the API skeleton (Phase 1) regardless
+# of which optional extras are installed.
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.30,<1.0",
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.3,<3.0",
+    "pyyaml>=6.0,<7.0",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+# ML stack: XGBoost, SHAP, EBM (InterpretML), scikit-learn (MICE,
+# calibration), scikit-fuzzy. See SYSTEM_DESIGN.md technology table.
+ml = [
+    "xgboost>=2.0,<3.0",
+    "shap>=0.45,<1.0",
+    "interpret>=0.6,<1.0",
+    "scikit-learn>=1.5,<2.0",
+    "scikit-fuzzy>=0.5,<1.0",
+    "joblib>=1.4,<2.0",
+    "numpy>=1.26,<2.0",
+    "pandas>=2.2,<3.0",
+    "mlflow>=2.14,<3.0",
+]
+
+# PDF generation (ReportLab) — see core/ports/pdf_port.py
+pdf = [
+    "reportlab>=4.2,<5.0",
+]
+
+# External system integrations: DHIS2 (httpx), federated learning (Flower)
+integrations = [
+    "httpx>=0.27,<1.0",
+]
+
+fl = [
+    "flwr>=1.9,<2.0",
+]
+
+# Cloud storage tier — PostgreSQL driver. Choice between asyncpg and
+# SQLAlchemy is an open TODO per
+# infrastructure/adapters/postgres_adapter.py; asyncpg listed as the
+# current default assumption.
+postgres = [
+    "asyncpg>=0.29,<1.0",
+]
+
+# Frontend — Streamlit health worker UI and programme dashboard
+frontend = [
+    "streamlit>=1.36,<2.0",
+]
+
+# Encryption at rest for offline SQLite (D6) — sqlcipher binding
+offline-security = [
+    "pysqlcipher3>=1.2,<2.0",
+]
+
+dev = [
+    "ruff>=0.5,<1.0",
+    "mypy>=1.10,<2.0",
+    "pytest>=8.2,<9.0",
+    "pytest-asyncio>=0.23,<1.0",
+    "pytest-cov>=5.0,<6.0",
+    "httpx>=0.27,<1.0",  # also used by FastAPI TestClient
+    "types-PyYAML",
+]
+
+# Convenience meta-extra installing everything needed for full local
+# development across all phases.
+all = [
+    "embriai[ml,pdf,integrations,fl,postgres,frontend,offline-security,dev]",
+]
+
+[project.urls]
+# TODO(Phase 5): populate with real repository URL at open-source release.
+Repository = "TBD"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/embriai"]
+
+# --- ruff ---
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",      # pycodestyle, pyflakes
+    "I",                # isort
+    "UP",               # pyupgrade
+    "B",                # bugbear
+    "S",                # bandit (security)
+    "C4",               # comprehensions
+    "SIM",              # simplify
+]
+ignore = [
+    "S101",  # assert used (fine in tests)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"scripts/**" = ["S101"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["embriai"]
+
+# --- mypy ---
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+exclude = ["tests/", "scripts/"]
+
+[[tool.mypy.overrides]]
+# Third-party libraries without bundled type stubs as of writing.
+module = [
+    "xgboost.*",
+    "shap.*",
+    "interpret.*",
+    "sklearn.*",
+    "skfuzzy.*",
+    "flwr.*",
+    "mlflow.*",
+    "reportlab.*",
+]
+ignore_missing_imports = true
+
+# --- pytest ---
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-ra"
+
+# --- coverage ---
+[tool.coverage.run]
+source = ["src/embriai"]
+omit = [
+    "*/infrastructure/adapters/dhis2_adapter.py",   # Phase 5, not yet implementable
+    "*/infrastructure/adapters/mlflow_adapter.py",  # Phase 3, not yet implementable
+    "*/infrastructure/adapters/flower_adapter.py",  # Phase 3-4, not yet implementable
+    "*/infrastructure/adapters/postgres_adapter.py", # Phase 1-2, pending driver choice
+]
+
+[tool.coverage.report]
+fail_under = 80
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+]

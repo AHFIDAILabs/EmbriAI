@@ -1,0 +1,54 @@
+# deploy/docker-compose.district.yml
+#
+# District/state tier deployment (D13). Adds PostgreSQL for aggregation
+# across multiple facilities and runs the full API including the
+# dashboard endpoints. DHIS2 sync is enabled at this tier in Phase 5.
+
+services:
+  embriai-api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    image: embriai-api:local
+    ports:
+      - "8000:8000"
+    environment:
+      - EMBRIAI_APP_ENV=district
+      - EMBRIAI_DATABASE_URL=postgresql://embriai:embriai@postgres:5432/embriai
+      - EMBRIAI_ACTIVE_CLASSIFIER=xgboost
+      - EMBRIAI_MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=embriai
+      - POSTGRES_PASSWORD=embriai
+      - POSTGRES_DB=embriai
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U embriai"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    ports:
+      - "5000:5000"
+    command: >
+      mlflow server
+      --backend-store-uri postgresql://embriai:embriai@postgres:5432/mlflow
+      --host 0.0.0.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

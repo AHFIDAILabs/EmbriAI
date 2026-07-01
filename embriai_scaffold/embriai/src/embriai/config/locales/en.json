@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "locale": "en",
+    "name": "English",
+    "translation_status": "source_of_truth"
+  },
+  "form": {
+    "title": "Antenatal Care Visit",
+    "systolic_bp": "Systolic blood pressure",
+    "diastolic_bp": "Diastolic blood pressure",
+    "haemoglobin": "Haemoglobin",
+    "gestational_age_weeks": "Gestational age (weeks)",
+    "weight_kg": "Weight (kg)",
+    "obstetric_history": "Obstetric history",
+    "presenting_symptoms": "Presenting symptoms",
+    "submit": "Submit"
+  },
+  "result": {
+    "tier_low": "Low risk",
+    "tier_moderate": "Moderate risk",
+    "tier_high": "High risk",
+    "tier_withheld": "Classification withheld — re-measurement needed",
+    "contributing_factors": "Contributing factors",
+    "recommended_action": "Recommended action"
+  },
+  "errors": {
+    "VALIDATION_ERROR": "Some fields need correction before this visit can be submitted.",
+    "CLASSIFICATION_WITHHELD": "Too many key measurements are missing. Please re-measure and resubmit.",
+    "SYNC_CONFLICT": "This record could not be synced due to a conflict. Contact your district coordinator."
+  }
+}
